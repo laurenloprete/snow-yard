@@ -67,6 +67,29 @@
   }
   #clear:hover { background: var(--ice-hover); }
   #clear:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 2px; }
+
+  /* Edge tab: a small frosted handle that hints at the palette while it is closed. */
+  #tab {
+    position: fixed; top: 50%; right: 0; z-index: 2;
+    width: 26px; height: 76px; padding: 0; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    border: 1px solid var(--ice-line); border-right: 0; border-radius: 12px 0 0 12px;
+    background: var(--frost); color: var(--ink-soft); cursor: pointer;
+    box-shadow: -6px 0 18px rgba(70, 95, 130, 0.08);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    transform: translateY(-50%);
+    transition: transform 0.28s ease, opacity 0.2s ease, color 0.2s ease;
+    animation: nudge 5s ease-in-out 2s infinite;
+  }
+  #tab:hover, #tab:focus-visible { color: var(--ink); outline: none; animation: none; }
+  #tab i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.55; }
+  #tab svg { width: 10px; height: 10px; margin-top: 2px; }
+  #palette.open ~ #tab { transform: translate(100%, -50%); opacity: 0; pointer-events: none; animation: none; }
+  @keyframes nudge {
+    0%, 86%, 100% { transform: translateY(-50%); }
+    90%, 96% { transform: translate(-3px, -50%); }
+  }
+  @media (prefers-reduced-motion: reduce) { #tab { animation: none; } }
 </style>
 </head>
 <body>
@@ -81,6 +104,10 @@
   <p class="help">Drag things from here onto a snowball. Scroll over an item to turn it. Drag it back here or right click it to take it off.</p>
   <button id="clear" type="button">Clear the yard</button>
 </aside>
+<button id="tab" type="button" aria-label="Open decorations" aria-controls="palette" aria-expanded="false">
+  <i></i><i></i><i></i>
+  <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg>
+</button>
 
 <script>
 (() => {
@@ -724,11 +751,14 @@
   }
 
   // ---------- palette ----------
+  const tab = document.getElementById('tab');
   function setPalette(open) {
     paletteOpen = open;
     palette.classList.toggle('open', open);
+    tab.setAttribute('aria-expanded', String(open));
     if (!open) palette.classList.remove('trash');
   }
+  tab.addEventListener('click', () => setPalette(true));
   const overPalette = p => paletteOpen && p.x >= W - palette.offsetWidth;
 
   function buildPalette() {
